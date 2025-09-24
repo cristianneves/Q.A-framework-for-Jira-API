@@ -1,0 +1,124 @@
+{
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "title": "filter",
+  "type": "object",
+  "properties": {
+    "self": {
+      "type": "string"
+    },
+    "id": {
+      "type": "string"
+    },
+    "name": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string"
+    },
+    "owner": {
+      "type": "object",
+      "properties": {
+        "self": {
+          "type": "string"
+        },
+        "accountId": {
+          "type": "string"
+        },
+        "avatarUrls": {
+          "type": "object",
+          "properties": {
+            "48x48": {
+              "type": "string"
+            },
+            "24x24": {
+              "type": "string"
+            },
+            "16x16": {
+              "type": "string"
+            },
+            "32x32": {
+              "type": "string"
+            }
+          }
+        },
+        "displayName": {
+          "type": "string"
+        },
+        "active": {
+          "type": "boolean"
+        }
+      }
+    },
+    "jql": {
+      "type": "string"
+    },
+    "viewUrl": {
+      "type": "string"
+    },
+    "searchUrl": {
+      "type": "string"
+    },
+    "favourite": {
+      "type": "boolean"
+    },
+    "favouritedCount": {
+      "type": "number"
+    },
+    "sharePermissions": {
+      "type": "array",
+      "items": {}
+    },
+    "editPermissions": {
+      "type": "array",
+      "items": {}
+    },
+    "isWritable": {
+      "type": "boolean"
+    },
+    "sharedUsers": {
+      "type": "object",
+      "properties": {
+        "size": {
+          "type": "number"
+        },
+        "items": {
+          "type": "array",
+          "items": {}
+        },
+        "max-results": {
+          "type": "number"
+        },
+        "start-index": {
+          "type": "number"
+        },
+        "end-index": {
+          "type": "number"
+        }
+      }
+    },
+    "subscriptions": {
+      "type": "object",
+      "properties": {
+        "size": {
+          "type": "number"
+        },
+        "items": {
+          "type": "array",
+          "items": {}
+        },
+        "max-results": {
+          "type": "number"
+        },
+        "start-index": {
+          "type": "number"
+        },
+        "end-index": {
+          "type": "number"
+        }
+      }
+    },
+    "approximateLastUsed": {
+      "type": "null"
+    }
+  }
+}

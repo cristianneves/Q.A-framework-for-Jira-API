@@ -1,0 +1,6 @@
+node_modules
+//.env
+combined.log
+error.log
+warning.log
+testReport.html

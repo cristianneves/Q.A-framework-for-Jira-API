@@ -1,0 +1,117 @@
+{
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "title": "Worklog",
+  "type": "object",
+  "properties": {
+    "self": {
+      "type": "string"
+    },
+    "author": {
+      "type": "object",
+      "properties": {
+        "self": {
+          "type": "string"
+        },
+        "accountId": {
+          "type": "string"
+        },
+        "emailAddress": {
+          "type": "string"
+        },
+        "avatarUrls": {
+          "type": "object",
+          "properties": {
+            "48x48": {
+              "type": "string"
+            },
+            "24x24": {
+              "type": "string"
+            },
+            "16x16": {
+              "type": "string"
+            },
+            "32x32": {
+              "type": "string"
+            }
+          }
+        },
+        "displayName": {
+          "type": "string"
+        },
+        "active": {
+          "type": "boolean"
+        },
+        "timeZone": {
+          "type": "string"
+        },
+        "accountType": {
+          "type": "string"
+        }
+      }
+    },
+    "updateAuthor": {
+      "type": "object",
+      "properties": {
+        "self": {
+          "type": "string"
+        },
+        "accountId": {
+          "type": "string"
+        },
+        "emailAddress": {
+          "type": "string"
+        },
+        "avatarUrls": {
+          "type": "object",
+          "properties": {
+            "48x48": {
+              "type": "string"
+            },
+            "24x24": {
+              "type": "string"
+            },
+            "16x16": {
+              "type": "string"
+            },
+            "32x32": {
+              "type": "string"
+            }
+          }
+        },
+        "displayName": {
+          "type": "string"
+        },
+        "active": {
+          "type": "boolean"
+        },
+        "timeZone": {
+          "type": "string"
+        },
+        "accountType": {
+          "type": "string"
+        }
+      }
+    },
+    "created": {
+      "type": "string"
+    },
+    "updated": {
+      "type": "string"
+    },
+    "started": {
+      "type": "string"
+    },
+    "timeSpent": {
+      "type": "string"
+    },
+    "timeSpentSeconds": {
+      "type": "number"
+    },
+    "id": {
+      "type": "string"
+    },
+    "issueId": {
+      "type": "string"
+    }
+  }
+}

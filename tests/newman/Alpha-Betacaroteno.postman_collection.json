@@ -1,0 +1,2235 @@
+{
+	"info": {
+		"_postman_id": "e60b7081-1cd9-4214-8a5b-c19419a21da8",
+		"name": "Alpha-Betacaroteno",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "43991922",
+		"_collection_link": "https://cristian-2256201.postman.co/workspace/Alpha-Betacaroteno~ba6a0aa5-3512-4295-bf14-e424ee180588/collection/43991922-e60b7081-1cd9-4214-8a5b-c19419a21da8?action=share&source=collection_link&creator=43991922"
+	},
+	"item": [
+		{
+			"name": "Project",
+			"item": [
+				{
+					"name": "Create Project",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// Verifica se o status é 201\r",
+									"pm.test(\"Projeto criado com sucesso (Status 201)\", function () {\r",
+									"    pm.response.to.have.status(201);\r",
+									"});\r",
+									"\r",
+									"const jsonData = pm.response.json();\r",
+									"console.log(\"Projeto criado com sucesso:\");\r",
+									"console.log(\"ID:\", jsonData.id);\r",
+									"console.log(\"Key:\", jsonData.key);\r",
+									"console.log(\"Name:\", jsonData.name);\r",
+									"\r",
+									"// Salva variáveis de ambiente\r",
+									"pm.environment.set(\"projectId\", jsonData.id);\r",
+									"pm.environment.set(\"projectKey\", jsonData.key);\r",
+									"pm.environment.set(\"projectName\", jsonData.name);\r",
+									"\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						},
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"// Gera um número aleatório\r",
+									"let randomNum = Math.floor(Math.random() * 10000);\r",
+									"\r",
+									"// Define a chave única\r",
+									"let projectKey = \"T\" + randomNum;\r",
+									"let projectName = \"Novo Projeto \" + randomNum;\r",
+									"\r",
+									"// Salva no ambiente\r",
+									"pm.environment.set(\"projectKey\", projectKey);\r",
+									"pm.environment.set(\"projectName\", projectName);"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "password",
+									"value": "{{jira_api_token}}",
+									"type": "string"
+								},
+								{
+									"key": "username",
+									"value": "{{jira_email}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n  \"assigneeType\": \"PROJECT_LEAD\",\r\n  \"avatarId\": 10200,\r\n  \"description\": \"Cloud migration initiative\",\r\n  \"key\": \"{{projectKey}}\",\r\n  \"leadAccountId\": \"712020:11499c07-19a9-4fb8-bcf2-2dd4855b4da1\",\r\n  \"name\": \"{{projectName}}\",\r\n  \"projectTemplateKey\": \"com.pyxis.greenhopper.jira:gh-simplified-agility-kanban\",\r\n  \"projectTypeKey\": \"software\",\r\n  \"url\": \"http://atlassian.com\"\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{basePath}}rest/api/3/project",
+							"host": [
+								"{{basePath}}rest"
+							],
+							"path": [
+								"api",
+								"3",
+								"project"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get project paginated",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Project pagnated successfully executed\", function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"});\r",
+									"\r",
+									"const jsonData = pm.response.json();\r",
+									"\r",
+									"// Verifica se há projetos na resposta\r",
+									"pm.test(\"There is at least one project listed\", function () {\r",
+									"    pm.expect(jsonData.values.length).to.be.above(0);\r",
+									"});\r",
+									"\r",
+									"console.log(`Total projects found: ${jsonData.total}`);\r",
+									"jsonData.values.forEach((project, index) => {\r",
+									"    console.log(`${index + 1}: ${project.name} (Key: ${project.key}, ID: ${project.id}`);\r",
+									"});\r",
+									"\r",
+									"// Armazena o primeiro projeto como variável de ambiente\r",
+									"if (jsonData.values.length > 0) {\r",
+									"    pm.environment.set(\"firstProjectId\", jsonData.values[0].id);\r",
+									"    pm.environment.set(\"firstProjectKey\", jsonData.values[0].key);\r",
+									"    pm.environment.set(\"firstProjectName\", jsonData.values[0].name);\r",
+									"}\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{basePath}}/rest/api/3/project/search",
+							"host": [
+								"{{basePath}}"
+							],
+							"path": [
+								"rest",
+								"api",
+								"3",
+								"project",
+								"search"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Project",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"GET Project request was successful\", function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"});\r",
+									"\r",
+									"let jsonData;\r",
+									"try {\r",
+									"    jsonData = pm.response.json();\r",
+									"} catch (e) {\r",
+									"    pm.test(\"Response is valid JSON\", function () {\r",
+									"        throw new Error(\"The response is not a valid JSON.\");\r",
+									"    });\r",
+									"}\r",
+									"\r",
+									"pm.test(\"Project contains required fields\", function () {\r",
+									"    pm.expect(jsonData).to.have.property(\"id\");\r",
+									"    pm.expect(jsonData).to.have.property(\"key\");\r",
+									"    pm.expect(jsonData).to.have.property(\"name\");\r",
+									"    pm.expect(jsonData).to.have.property(\"projectTypeKey\");\r",
+									"});\r",
+									"\r",
+									"// Log de informações úteis\r",
+									"console.log(`Project ID: ${jsonData.id}`);\r",
+									"console.log(`Project Key: ${jsonData.key}`);\r",
+									"console.log(`Project Name: ${jsonData.name}`);\r",
+									"console.log(`Project Type: ${jsonData.projectTypeKey}`);\r",
+									"\r",
+									"// Armazena valores em variáveis de ambiente\r",
+									"pm.environment.set(\"projectId\", jsonData.id);\r",
+									"pm.environment.set(\"projectKey\", jsonData.key);\r",
+									"pm.environment.set(\"projectName\", jsonData.name);\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{basePath}}rest/api/3/project/{{projectKey}}",
+							"host": [
+								"{{basePath}}rest"
+							],
+							"path": [
+								"api",
+								"3",
+								"project",
+								"{{projectKey}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Update Projects",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// Verifica se a atualização foi bem-sucedida\r",
+									"pm.test(\"Project successfully updated\", function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"});\r",
+									"\r",
+									"const jsonData = pm.response.json();\r",
+									"\r",
+									"\r",
+									"console.log(\"ID do Projeto:\", jsonData.id);\r",
+									"console.log(\"Nome:\", jsonData.name);\r",
+									"console.log(\"Descrição:\", jsonData.description);\r",
+									"console.log(\"URL:\", jsonData.url);\r",
+									"\r",
+									"// Armazena os dados como variáveis de ambiente \r",
+									"pm.environment.set(\"updatedProjectId\", jsonData.id);\r",
+									"pm.environment.set(\"updatedProjectKey\", jsonData.key);\r",
+									"pm.environment.set(\"updatedProjectName\", jsonData.name);\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						},
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"// Define o nome base\r",
+									"let baseName = \"Novo Teste\";\r",
+									"\r",
+									"// Gera um número aleatório\r",
+									"let randomSuffix = Math.floor(Math.random() * 9999) + 1;\r",
+									"\r",
+									"// Junta tudo\r",
+									"let fullName = `${baseName} ${randomSuffix}`;\r",
+									"\r",
+									"// Salva no ambiente\r",
+									"pm.environment.set(\"projectName\", fullName);\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "PUT",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n  \"name\": \"{{projectName}}\",\r\n  \"description\": \"Atualização da descrição!!\"\r\n}\r\n",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{basePath}}rest/api/3/project/{{projectKey}}",
+							"host": [
+								"{{basePath}}rest"
+							],
+							"path": [
+								"api",
+								"3",
+								"project",
+								"{{projectKey}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Project",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Project successfully deleted (Status 204)\", function () {\r",
+									"    pm.response.to.have.status(204);\r",
+									"});\r",
+									"\r",
+									"console.log(\"✅ Project successfully deleted.\");\r",
+									"\r",
+									"pm.environment.unset(\"updatedProjectId\");\r",
+									"pm.environment.unset(\"updatedProjectKey\");\r",
+									"pm.environment.unset(\"updatedProjectName\");\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{basePath}}rest/api/3/project/{{projectKey}}",
+							"host": [
+								"{{basePath}}rest"
+							],
+							"path": [
+								"api",
+								"3",
+								"project",
+								"{{projectKey}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Restore deleted or archived projectExperimental",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Project restored successfully (Status 200)\", function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"});\r",
+									"\r",
+									"const jsonData = pm.response.json();\r",
+									"console.log(\"✅ Project restored successfully:\");\r",
+									"console.log(\"ID:\", jsonData.id);\r",
+									"console.log(\"Key:\", jsonData.key);\r",
+									"console.log(\"Name:\", jsonData.name);\r",
+									"console.log(\"Status:\", jsonData.archived ? \"Archived\" : \"Active\");\r",
+									"\r",
+									"pm.environment.set(\"restoredProjectId\", jsonData.id);\r",
+									"pm.environment.set(\"restoredProjectKey\", jsonData.key);\r",
+									"pm.environment.set(\"restoredProjectName\", jsonData.name);\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{basePath}}rest/api/3/project/{{projectKey}}/restore",
+							"host": [
+								"{{basePath}}rest"
+							],
+							"path": [
+								"api",
+								"3",
+								"project",
+								"{{projectKey}}",
+								"restore"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Filters",
+			"item": [
+				{
+					"name": "Create a custom filter",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status Code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"",
+									"pm.test(\"Response contains filter details\", function () {",
+									"    var projectKey = pm.environment.get(\"projectKey\")",
+									"    const json = pm.response.json();",
+									"    var expectedJql = `project = ${projectKey} AND priority = High AND resolution = Unresolved`;",
+									"    pm.expect(projectKey, \"This test requires a project to be created beforehand\").to.not.be.null;",
+									"    pm.expect(json).to.have.property(\"id\");",
+									"    pm.expect(json).to.have.property(\"name\", \"Open High Priority Bugs\");",
+									"    pm.expect(json).to.have.property(\"jql\", expectedJql);",
+									"",
+									"",
+									"    var firstFilterId = json.id;",
+									"    var firstFilterName = json.name;",
+									"    var accountId = json.owner.accountId;",
+									"    ",
+									"    ",
+									"    pm.environment.set(\"filterId\",firstFilterId);",
+									"    pm.environment.set(\"filterName\", firstFilterName);",
+									"    pm.environment.set(\"accountId\",accountId);",
+									"});",
+									"",
+									"",
+									"",
+									"",
+									"",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						},
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									""
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{jira_email}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{jira_api_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Open High Priority Bugs\",\n  \"description\": \"Lists all high priority unresolved bugs\",\n  \"jql\": \"project = {{projectKey}} AND priority = High AND resolution = Unresolved\"\n}\n\n"
+						},
+						"url": {
+							"raw": "{{basePath}}rest/api/3/filter",
+							"host": [
+								"{{basePath}}rest"
+							],
+							"path": [
+								"api",
+								"3",
+								"filter"
+							],
+							"query": [
+								{
+									"key": "expand",
+									"value": "{{expand}}",
+									"description": "Use [expand](#expansion) to include additional information about filter in the response. This parameter accepts a comma-separated list. Expand options include:\n\n *  `sharedUsers` Returns the users that the filter is shared with. This includes users that can browse projects that the filter is shared with. If you don't specify `sharedUsers`, then the `sharedUsers` object is returned but it doesn't list any users. The list of users returned is limited to 1000, to access additional users append `[start-index:end-index]` to the expand request. For example, to access the next 1000 users, use `?expand=sharedUsers[1001:2000]`.\n *  `subscriptions` Returns the users that are subscribed to the filter. If you don't specify `subscriptions`, the `subscriptions` object is returned but it doesn't list any subscriptions. The list of subscriptions returned is limited to 1000, to access additional subscriptions append `[start-index:end-index]` to the expand request. For example, to access the next 1000 subscriptions, use `?expand=subscriptions[1001:2000]`.",
+									"disabled": true
+								},
+								{
+									"key": "overrideSharePermissions",
+									"value": "{{overrideSharePermissions}}",
+									"description": "EXPERIMENTAL: Whether share permissions are overridden to enable filters with any share permissions to be created. Available to users with *Administer Jira* [global permission](https://confluence.atlassian.com/x/x4dKLg).",
+									"disabled": true
+								}
+							]
+						},
+						"description": "Creates a filter. The filter is shared according to the [default share scope](#api-rest-api-3-filter-post). The filter is not selected as a favorite.\n\n**[Permissions](#permissions) required:** Permission to access Jira."
+					},
+					"response": []
+				},
+				{
+					"name": "Verify that the filter creation fails when the \"name\" field is empty",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status Code is 400\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{jira_email}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{jira_api_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"description\": \"Lists all by priority Low\",\n  \"jql\": \"priority = Low\",\n  \"name\": \"\"\n}"
+						},
+						"url": {
+							"raw": "{{basePath}}rest/api/3/filter",
+							"host": [
+								"{{basePath}}rest"
+							],
+							"path": [
+								"api",
+								"3",
+								"filter"
+							],
+							"query": [
+								{
+									"key": "expand",
+									"value": "{{expand}}",
+									"description": "Use [expand](#expansion) to include additional information about filter in the response. This parameter accepts a comma-separated list. Expand options include:\n\n *  `sharedUsers` Returns the users that the filter is shared with. This includes users that can browse projects that the filter is shared with. If you don't specify `sharedUsers`, then the `sharedUsers` object is returned but it doesn't list any users. The list of users returned is limited to 1000, to access additional users append `[start-index:end-index]` to the expand request. For example, to access the next 1000 users, use `?expand=sharedUsers[1001:2000]`.\n *  `subscriptions` Returns the users that are subscribed to the filter. If you don't specify `subscriptions`, the `subscriptions` object is returned but it doesn't list any subscriptions. The list of subscriptions returned is limited to 1000, to access additional subscriptions append `[start-index:end-index]` to the expand request. For example, to access the next 1000 subscriptions, use `?expand=subscriptions[1001:2000]`.",
+									"disabled": true
+								},
+								{
+									"key": "overrideSharePermissions",
+									"value": "{{overrideSharePermissions}}",
+									"description": "EXPERIMENTAL: Whether share permissions are overridden to enable filters with any share permissions to be created. Available to users with *Administer Jira* [global permission](https://confluence.atlassian.com/x/x4dKLg).",
+									"disabled": true
+								}
+							]
+						},
+						"description": "Creates a filter. The filter is shared according to the [default share scope](#api-rest-api-3-filter-post). The filter is not selected as a favorite.\n\n**[Permissions](#permissions) required:** Permission to access Jira."
+					},
+					"response": []
+				},
+				{
+					"name": "Create filter without the \"name\" field",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status Code is 400\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{jira_email}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{jira_api_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"description\": \"Lists all by priority Low\",\n  \"jql\": \"priority = Low\",\n  \"name\": \"\"\n}"
+						},
+						"url": {
+							"raw": "{{basePath}}rest/api/3/filter",
+							"host": [
+								"{{basePath}}rest"
+							],
+							"path": [
+								"api",
+								"3",
+								"filter"
+							],
+							"query": [
+								{
+									"key": "expand",
+									"value": "{{expand}}",
+									"description": "Use [expand](#expansion) to include additional information about filter in the response. This parameter accepts a comma-separated list. Expand options include:\n\n *  `sharedUsers` Returns the users that the filter is shared with. This includes users that can browse projects that the filter is shared with. If you don't specify `sharedUsers`, then the `sharedUsers` object is returned but it doesn't list any users. The list of users returned is limited to 1000, to access additional users append `[start-index:end-index]` to the expand request. For example, to access the next 1000 users, use `?expand=sharedUsers[1001:2000]`.\n *  `subscriptions` Returns the users that are subscribed to the filter. If you don't specify `subscriptions`, the `subscriptions` object is returned but it doesn't list any subscriptions. The list of subscriptions returned is limited to 1000, to access additional subscriptions append `[start-index:end-index]` to the expand request. For example, to access the next 1000 subscriptions, use `?expand=subscriptions[1001:2000]`.",
+									"disabled": true
+								},
+								{
+									"key": "overrideSharePermissions",
+									"value": "{{overrideSharePermissions}}",
+									"description": "EXPERIMENTAL: Whether share permissions are overridden to enable filters with any share permissions to be created. Available to users with *Administer Jira* [global permission](https://confluence.atlassian.com/x/x4dKLg).",
+									"disabled": true
+								}
+							]
+						},
+						"description": "Creates a filter. The filter is shared according to the [default share scope](#api-rest-api-3-filter-post). The filter is not selected as a favorite.\n\n**[Permissions](#permissions) required:** Permission to access Jira."
+					},
+					"response": []
+				},
+				{
+					"name": "Retrieve filter details by ID",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"});\r",
+									"\r",
+									"\r",
+									"\r",
+									"pm.test(\"Response contains filter details\", function () {\r",
+									"    var json = pm.response.json();\r",
+									"    var projectKey = pm.environment.get(\"projectKey\")\r",
+									"    var expectedJql = `project = ${projectKey} AND priority = High AND resolution = Unresolved`;\r",
+									"    var filter_id = pm.environment.get(\"filterId\")\r",
+									"    pm.expect(projectKey, \"This test requires a project to be created beforehand\").to.not.be.null;\r",
+									"    pm.expect(json).to.have.property(\"id\", filter_id);\r",
+									"    pm.expect(json).to.have.property(\"name\", \"Open High Priority Bugs\");\r",
+									"    pm.expect(json).to.have.property(\"jql\", expectedJql);\r",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{jira_email}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{jira_api_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{basePath}}rest/api/3/filter/{{filterId}}",
+							"host": [
+								"{{basePath}}rest"
+							],
+							"path": [
+								"api",
+								"3",
+								"filter",
+								"{{filterId}}"
+							],
+							"query": [
+								{
+									"key": "expand",
+									"value": "{{expand}}",
+									"description": "Use [expand](#expansion) to include additional information about filter in the response. This parameter accepts a comma-separated list. Expand options include:\n\n *  `sharedUsers` Returns the users that the filter is shared with. This includes users that can browse projects that the filter is shared with. If you don't specify `sharedUsers`, then the `sharedUsers` object is returned but it doesn't list any users. The list of users returned is limited to 1000, to access additional users append `[start-index:end-index]` to the expand request. For example, to access the next 1000 users, use `?expand=sharedUsers[1001:2000]`.\n *  `subscriptions` Returns the users that are subscribed to the filter. If you don't specify `subscriptions`, the `subscriptions` object is returned but it doesn't list any subscriptions. The list of subscriptions returned is limited to 1000, to access additional subscriptions append `[start-index:end-index]` to the expand request. For example, to access the next 1000 subscriptions, use `?expand=subscriptions[1001:2000]`.",
+									"disabled": true
+								},
+								{
+									"key": "overrideSharePermissions",
+									"value": "{{overrideSharePermissions}}",
+									"description": "EXPERIMENTAL: Whether share permissions are overridden to enable filters with any share permissions to be returned. Available to users with *Administer Jira* [global permission](https://confluence.atlassian.com/x/x4dKLg).",
+									"disabled": true
+								}
+							]
+						},
+						"description": "Returns a filter.\n\nThis operation can be accessed anonymously.\n\n**[Permissions](#permissions) required:** None, however, the filter is only returned where it is:\n\n *  owned by the user.\n *  shared with a group that the user is a member of.\n *  shared with a private project that the user has *Browse projects* [project permission](https://confluence.atlassian.com/x/yodKLg) for.\n *  shared with a public project.\n *  shared with the public."
+					},
+					"response": []
+				},
+				{
+					"name": "Retrieve my filters",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"const jsonData = pm.response.json();",
+									"",
+									"pm.test(\"Response is an array\", function () {",
+									"    pm.expect(jsonData).to.be.an(\"array\");",
+									"});",
+									"",
+									"pm.test(\"Verify if array<filter> contains filter details\", function(){",
+									"    jsonData.forEach(filter => {",
+									"        pm.expect(filter).to.have.property('id');",
+									"        pm.expect(filter).to.have.property('name');",
+									"        pm.expect(filter).to.have.property('jql');",
+									"        pm.expect(filter).to.have.property(\"owner\")",
+									"    });",
+									"})",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"protocolProfileBehavior": {
+						"disableBodyPruning": true
+					},
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "password",
+									"value": "{{jira_api_token}}",
+									"type": "string"
+								},
+								{
+									"key": "username",
+									"value": "{{jira_email}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{basePath}}rest/api/3/filter/my",
+							"host": [
+								"{{basePath}}rest"
+							],
+							"path": [
+								"api",
+								"3",
+								"filter",
+								"my"
+							],
+							"query": [
+								{
+									"key": "expand",
+									"value": "{{expand}}",
+									"description": "Use [expand](#expansion) to include additional information about filter in the response. This parameter accepts a comma-separated list. Expand options include:\n\n *  `sharedUsers` Returns the users that the filter is shared with. This includes users that can browse projects that the filter is shared with. If you don't specify `sharedUsers`, then the `sharedUsers` object is returned but it doesn't list any users. The list of users returned is limited to 1000, to access additional users append `[start-index:end-index]` to the expand request. For example, to access the next 1000 users, use `?expand=sharedUsers[1001:2000]`.\n *  `subscriptions` Returns the users that are subscribed to the filter. If you don't specify `subscriptions`, the `subscriptions` object is returned but it doesn't list any subscriptions. The list of subscriptions returned is limited to 1000, to access additional subscriptions append `[start-index:end-index]` to the expand request. For example, to access the next 1000 subscriptions, use `?expand=subscriptions[1001:2000]`.",
+									"disabled": true
+								},
+								{
+									"key": "includeFavourites",
+									"value": "{{includeFavourites}}",
+									"description": "Include the user's favorite filters in the response.",
+									"disabled": true
+								}
+							]
+						},
+						"description": "Returns the filters owned by the user. If `includeFavourites` is `true`, the user's visible favorite filters are also returned.\n\n**[Permissions](#permissions) required:** Permission to access Jira, however, a favorite filters is only visible to the user where the filter is:\n\n *  owned by the user.\n *  shared with a group that the user is a member of.\n *  shared with a private project that the user has *Browse projects* [project permission](https://confluence.atlassian.com/x/yodKLg) for.\n *  shared with a public project.\n *  shared with the public.\n\nFor example, if the user favorites a public filter that is subsequently made private that filter is not returned by this operation."
+					},
+					"response": []
+				},
+				{
+					"name": "Search for filters by name and user",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Filter exists\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.values.length).to.be.greaterThan(0);",
+									"});",
+									"",
+									"",
+									"pm.test(\"Filter has correct name\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    const found = jsonData.values.some(f => f.name === \"Open High Priority Bugs\");",
+									"    pm.expect(found).to.eql(true);",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "password",
+									"value": "{{jira_api_token}}",
+									"type": "string"
+								},
+								{
+									"key": "username",
+									"value": "{{jira_email}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{basePath}}rest/api/3/filter/search?filterName={{filterName}}&accountId={{accountId}}&",
+							"host": [
+								"{{basePath}}rest"
+							],
+							"path": [
+								"api",
+								"3",
+								"filter",
+								"search"
+							],
+							"query": [
+								{
+									"key": "filterName",
+									"value": "{{filterName}}",
+									"description": "String used to perform a case-insensitive partial match with `name`."
+								},
+								{
+									"key": "accountId",
+									"value": "{{accountId}}",
+									"description": "User account ID used to return filters with the matching `owner.accountId`. This parameter cannot be used with `owner`."
+								},
+								{
+									"key": "owner",
+									"value": "{{owner}}",
+									"description": "This parameter is deprecated because of privacy changes. Use `accountId` instead. See the [migration guide](https://developer.atlassian.com/cloud/jira/platform/deprecation-notice-user-privacy-api-migration-guide/) for details. User name used to return filters with the matching `owner.name`. This parameter cannot be used with `accountId`.",
+									"disabled": true
+								},
+								{
+									"key": "groupname",
+									"value": "{{groupname}}",
+									"description": "As a group's name can change, use of `groupId` is recommended to identify a group. Group name used to returns filters that are shared with a group that matches `sharePermissions.group.groupname`. This parameter cannot be used with the `groupId` parameter.",
+									"disabled": true
+								},
+								{
+									"key": "groupId",
+									"value": "{{groupId}}",
+									"description": "Group ID used to returns filters that are shared with a group that matches `sharePermissions.group.groupId`. This parameter cannot be used with the `groupname` parameter.",
+									"disabled": true
+								},
+								{
+									"key": "projectId",
+									"value": "{{projectId}}",
+									"description": "Project ID used to returns filters that are shared with a project that matches `sharePermissions.project.id`.",
+									"disabled": true
+								},
+								{
+									"key": "id",
+									"value": "{{id}}",
+									"description": "The list of filter IDs. To include multiple IDs, provide an ampersand-separated list. For example, `id=10000&id=10001`. Do not exceed 200 filter IDs.",
+									"disabled": true
+								},
+								{
+									"key": "orderBy",
+									"value": "{{orderBy}}",
+									"description": "[Order](#ordering) the results by a field:\n\n *  `description` Sorts by filter description. Note that this sorting works independently of whether the expand to display the description field is in use.\n *  `favourite_count` Sorts by the count of how many users have this filter as a favorite.\n *  `is_favourite` Sorts by whether the filter is marked as a favorite.\n *  `id` Sorts by filter ID.\n *  `name` Sorts by filter name.\n *  `owner` Sorts by the ID of the filter owner.\n *  `is_shared` Sorts by whether the filter is shared.",
+									"disabled": true
+								},
+								{
+									"key": "startAt",
+									"value": "{{startAt}}",
+									"description": "The index of the first item to return in a page of results (page offset).",
+									"disabled": true
+								},
+								{
+									"key": "maxResults",
+									"value": "{{maxResults}}",
+									"description": "The maximum number of items to return per page.",
+									"disabled": true
+								},
+								{
+									"key": "expand",
+									"value": "{{expand}}",
+									"description": "Use [expand](#expansion) to include additional information about filter in the response. This parameter accepts a comma-separated list. Expand options include:\n\n *  `description` Returns the description of the filter.\n *  `favourite` Returns an indicator of whether the user has set the filter as a favorite.\n *  `favouritedCount` Returns a count of how many users have set this filter as a favorite.\n *  `jql` Returns the JQL query that the filter uses.\n *  `owner` Returns the owner of the filter.\n *  `searchUrl` Returns a URL to perform the filter's JQL query.\n *  `sharePermissions` Returns the share permissions defined for the filter.\n *  `editPermissions` Returns the edit permissions defined for the filter.\n *  `isWritable` Returns whether the current user has permission to edit the filter.\n *  `approximateLastUsed` \\[Experimental\\] Returns the approximate date and time when the filter was last evaluated.\n *  `subscriptions` Returns the users that are subscribed to the filter.\n *  `viewUrl` Returns a URL to view the filter.",
+									"disabled": true
+								},
+								{
+									"key": "overrideSharePermissions",
+									"value": "{{overrideSharePermissions}}",
+									"description": "EXPERIMENTAL: Whether share permissions are overridden to enable filters with any share permissions to be returned. Available to users with *Administer Jira* [global permission](https://confluence.atlassian.com/x/x4dKLg).",
+									"disabled": true
+								},
+								{
+									"key": "isSubstringMatch",
+									"value": "{{isSubstringMatch}}",
+									"description": "When `true` this will perform a case-insensitive substring match for the provided `filterName`. When `false` the filter name will be searched using [full text search syntax](https://support.atlassian.com/jira-software-cloud/docs/search-for-issues-using-the-text-field/).",
+									"disabled": true
+								},
+								{
+									"key": null,
+									"value": null
+								}
+							]
+						},
+						"description": "Returns a [paginated](#pagination) list of filters. Use this operation to get:\n\n *  specific filters, by defining `id` only.\n *  filters that match all of the specified attributes. For example, all filters for a user with a particular word in their name. When multiple attributes are specified only filters matching all attributes are returned.\n\nThis operation can be accessed anonymously.\n\n**[Permissions](#permissions) required:** None, however, only the following filters that match the query parameters are returned:\n\n *  filters owned by the user.\n *  filters shared with a group that the user is a member of.\n *  filters shared with a private project that the user has *Browse projects* [project permission](https://confluence.atlassian.com/x/yodKLg) for.\n *  filters shared with a public project.\n *  filters shared with the public."
+					},
+					"response": []
+				},
+				{
+					"name": "Add filter as favorite",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"var projectKey = pm.environment.get(\"projectKey\")",
+									"",
+									"",
+									"pm.test(\"Response contains filter details\", function () {",
+									"    var json = pm.response.json();",
+									"    var expectedJql = `project = ${projectKey} AND priority = High AND resolution = Unresolved`;",
+									"    pm.expect(projectKey, \"This test requires a project to be created beforehand\").to.not.be.null;",
+									"    pm.expect(json).to.have.property(\"id\");",
+									"    pm.expect(json).to.have.property(\"name\", \"Open High Priority Bugs\");",
+									"    pm.expect(json).to.have.property(\"jql\", expectedJql);",
+									"});",
+									"",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "password",
+									"value": "{{jira_api_token}}",
+									"type": "string"
+								},
+								{
+									"key": "username",
+									"value": "{{jira_email}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{basePath}}rest/api/3/filter/{{filterId}}/favourite",
+							"host": [
+								"{{basePath}}rest"
+							],
+							"path": [
+								"api",
+								"3",
+								"filter",
+								"{{filterId}}",
+								"favourite"
+							],
+							"query": [
+								{
+									"key": "expand",
+									"value": "{{expand}}",
+									"description": "Use [expand](#expansion) to include additional information about filter in the response. This parameter accepts a comma-separated list. Expand options include:\n\n *  `sharedUsers` Returns the users that the filter is shared with. This includes users that can browse projects that the filter is shared with. If you don't specify `sharedUsers`, then the `sharedUsers` object is returned but it doesn't list any users. The list of users returned is limited to 1000, to access additional users append `[start-index:end-index]` to the expand request. For example, to access the next 1000 users, use `?expand=sharedUsers[1001:2000]`.\n *  `subscriptions` Returns the users that are subscribed to the filter. If you don't specify `subscriptions`, the `subscriptions` object is returned but it doesn't list any subscriptions. The list of subscriptions returned is limited to 1000, to access additional subscriptions append `[start-index:end-index]` to the expand request. For example, to access the next 1000 subscriptions, use `?expand=subscriptions[1001:2000]`.",
+									"disabled": true
+								}
+							]
+						},
+						"description": "Add a filter as a favorite for the user.\n\n**[Permissions](#permissions) required:** Permission to access Jira, however, the user can only favorite:\n\n *  filters owned by the user.\n *  filters shared with a group that the user is a member of.\n *  filters shared with a private project that the user has *Browse projects* [project permission](https://confluence.atlassian.com/x/yodKLg) for.\n *  filters shared with a public project.\n *  filters shared with the public."
+					},
+					"response": []
+				},
+				{
+					"name": "Verify that the list of favorite filters is returned",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"const jsonData = pm.response.json();",
+									"",
+									"",
+									"pm.test(\"Response is an array\", function () {",
+									"    pm.expect(jsonData).to.be.an(\"array\");",
+									"});",
+									"",
+									"pm.test(\"Response is a non-empty array\", function () {",
+									"    pm.expect(jsonData.length).to.be.above(0);",
+									"});",
+									"",
+									"pm.test(\"Verify if array<filter> contains filter details\", function(){",
+									"    jsonData.forEach(filter => {",
+									"        pm.expect(filter).to.have.property('id');",
+									"        pm.expect(filter).to.have.property('name');",
+									"        pm.expect(filter).to.have.property('jql');",
+									"        pm.expect(filter).to.have.property(\"owner\")",
+									"    });",
+									"})",
+									"",
+									"",
+									"",
+									"",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "password",
+									"value": "{{jira_api_token}}",
+									"type": "string"
+								},
+								{
+									"key": "username",
+									"value": "{{jira_email}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{basePath}}rest/api/3/filter/favourite",
+							"host": [
+								"{{basePath}}rest"
+							],
+							"path": [
+								"api",
+								"3",
+								"filter",
+								"favourite"
+							],
+							"query": [
+								{
+									"key": "expand",
+									"value": "{{expand}}",
+									"description": "Use [expand](#expansion) to include additional information about filter in the response. This parameter accepts a comma-separated list. Expand options include:\n\n *  `sharedUsers` Returns the users that the filter is shared with. This includes users that can browse projects that the filter is shared with. If you don't specify `sharedUsers`, then the `sharedUsers` object is returned but it doesn't list any users. The list of users returned is limited to 1000, to access additional users append `[start-index:end-index]` to the expand request. For example, to access the next 1000 users, use `?expand=sharedUsers[1001:2000]`.\n *  `subscriptions` Returns the users that are subscribed to the filter. If you don't specify `subscriptions`, the `subscriptions` object is returned but it doesn't list any subscriptions. The list of subscriptions returned is limited to 1000, to access additional subscriptions append `[start-index:end-index]` to the expand request. For example, to access the next 1000 subscriptions, use `?expand=subscriptions[1001:2000]`.",
+									"disabled": true
+								}
+							]
+						},
+						"description": "Returns the visible favorite filters of the user.\n\nThis operation can be accessed anonymously.\n\n**[Permissions](#permissions) required:** A favorite filter is only visible to the user where the filter is:\n\n *  owned by the user.\n *  shared with a group that the user is a member of.\n *  shared with a private project that the user has *Browse projects* [project permission](https://confluence.atlassian.com/x/yodKLg) for.\n *  shared with a public project.\n *  shared with the public.\n\nFor example, if the user favorites a public filter that is subsequently made private that filter is not returned by this operation."
+					},
+					"response": []
+				},
+				{
+					"name": "Edit filter",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Response contains filter details\", function () {",
+									"    var json = pm.response.json();",
+									"    pm.expect(json).to.have.property(\"id\");",
+									"    pm.expect(json).to.have.property(\"description\", \"Lists all open bugs\")",
+									"    pm.expect(json).to.have.property(\"name\", \"All Open Bugs\");",
+									"    pm.expect(json).to.have.property(\"jql\",\"resolution is empty\");",
+									"});",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "password",
+									"value": "{{jira_api_token}}",
+									"type": "string"
+								},
+								{
+									"key": "username",
+									"value": "{{jira_email}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"description\": \"Lists all open bugs\",\n  \"jql\": \"resolution is empty\",\n  \"name\": \"All Open Bugs\"\n}"
+						},
+						"url": {
+							"raw": "{{basePath}}rest/api/3/filter/{{filterId}}",
+							"host": [
+								"{{basePath}}rest"
+							],
+							"path": [
+								"api",
+								"3",
+								"filter",
+								"{{filterId}}"
+							],
+							"query": [
+								{
+									"key": "expand",
+									"value": "{{expand}}",
+									"description": "Use [expand](#expansion) to include additional information about filter in the response. This parameter accepts a comma-separated list. Expand options include:\n\n *  `sharedUsers` Returns the users that the filter is shared with. This includes users that can browse projects that the filter is shared with. If you don't specify `sharedUsers`, then the `sharedUsers` object is returned but it doesn't list any users. The list of users returned is limited to 1000, to access additional users append `[start-index:end-index]` to the expand request. For example, to access the next 1000 users, use `?expand=sharedUsers[1001:2000]`.\n *  `subscriptions` Returns the users that are subscribed to the filter. If you don't specify `subscriptions`, the `subscriptions` object is returned but it doesn't list any subscriptions. The list of subscriptions returned is limited to 1000, to access additional subscriptions append `[start-index:end-index]` to the expand request. For example, to access the next 1000 subscriptions, use `?expand=subscriptions[1001:2000]`.",
+									"disabled": true
+								},
+								{
+									"key": "overrideSharePermissions",
+									"value": "{{overrideSharePermissions}}",
+									"description": "EXPERIMENTAL: Whether share permissions are overridden to enable the addition of any share permissions to filters. Available to users with *Administer Jira* [global permission](https://confluence.atlassian.com/x/x4dKLg).",
+									"disabled": true
+								}
+							]
+						},
+						"description": "Updates a filter. Use this operation to update a filter's name, description, JQL, or sharing.\n\n**[Permissions](#permissions) required:** Permission to access Jira, however the user must own the filter."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Issues",
+			"item": [
+				{
+					"name": "Create Issue",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status Code is 201\", function () {\r",
+									"    pm.response.to.have.status(201);\r",
+									"});\r",
+									"const responseJson = pm.response.json();\r",
+									"const fields = responseJson.fields;\r",
+									"\r",
+									"pm.test(\"Response has id and key\", function () {\r",
+									"    pm.expect(responseJson).to.have.property(\"id\");\r",
+									"    pm.expect(responseJson).to.have.property(\"key\");\r",
+									"});\r",
+									"\r",
+									"let responseData = pm.response.json();\r",
+									"if (responseData.id) {\r",
+									"    pm.environment.set(\"issueId\", responseData.id);\r",
+									"    pm.environment.set(\"issueKey\", responseData.key);\r",
+									"}\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						},
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									""
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n  \"fields\": {\r\n    \"project\": {\r\n      \"key\": \"{{projectKey}}\"\r\n    },\r\n    \"summary\": \"teste para aula\",\r\n    \"issuetype\": {\r\n      \"name\": \"Task\"\r\n    }\r\n  }\r\n}\r\n",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{basePath}}rest/api/3/issue",
+							"host": [
+								"{{basePath}}rest"
+							],
+							"path": [
+								"api",
+								"3",
+								"issue"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Issue",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"\r",
+									"pm.test(\"Status Code is 200\", function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"});\r",
+									"\r",
+									"const responseJson = pm.response.json();\r",
+									"const fields = responseJson.fields;\r",
+									"\r",
+									"pm.test(\"Response has id, key, and fields\", function () {\r",
+									"    pm.expect(responseJson).to.have.property(\"id\");\r",
+									"    pm.expect(responseJson).to.have.property(\"key\");\r",
+									"    pm.expect(responseJson).to.have.property(\"fields\");\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Fields have summary, status, and assignee\", function () {\r",
+									"    pm.expect(fields).to.have.property(\"summary\");\r",
+									"    pm.expect(fields).to.have.property(\"status\");\r",
+									"\r",
+									"    if (fields.assignee) {\r",
+									"        pm.expect(fields.assignee).to.have.property(\"displayName\");\r",
+									"    }\r",
+									"});\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{basePath}}/rest/api/3/issue/{{issueKey}}",
+							"host": [
+								"{{basePath}}"
+							],
+							"path": [
+								"rest",
+								"api",
+								"3",
+								"issue",
+								"{{issueKey}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Edit Issue",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status Code is 204\", function () {\r",
+									"    pm.response.to.have.status(204);\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Response body is empty\", function () {\r",
+									"    pm.expect(pm.response.text()).to.be.empty;\r",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "PUT",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n  \"fields\": {\r\n    \"summary\": \"abc\",\r\n    \"description\": {\r\n      \"type\": \"doc\",\r\n      \"version\": 1,\r\n      \"content\": [\r\n        {\r\n          \"type\": \"paragraph\",\r\n          \"content\": [\r\n            {\r\n              \"type\": \"text\",\r\n              \"text\": \"Investigation underway\"\r\n            }\r\n          ]\r\n        }\r\n      ]\r\n    }\r\n  }\r\n}\r\n\r\n",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{basePath}}/rest/api/3/issue/{{issueKey}}",
+							"host": [
+								"{{basePath}}"
+							],
+							"path": [
+								"rest",
+								"api",
+								"3",
+								"issue",
+								"{{issueKey}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Send notification for issue",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status Code is 204\", function () {\r",
+									"    pm.response.to.have.status(204);\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Response body is empty\", function () {\r",
+									"    pm.expect(pm.response.text()).to.be.empty;\r",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n  \"subject\": \"Test Notification\",\r\n  \"textBody\": \"This is a test notification for the issue.\",\r\n  \"to\": {\r\n    \"users\": [\r\n      {\r\n        \"accountId\": \"712020:b2137c56-76fe-4b0a-b07a-f8d03b3c4db5\"\r\n      }\r\n    ]\r\n  }\r\n}\r\n",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{basePath}}/rest/api/3/issue/{{issueKey}}/notify",
+							"host": [
+								"{{basePath}}"
+							],
+							"path": [
+								"rest",
+								"api",
+								"3",
+								"issue",
+								"{{issueKey}}",
+								"notify"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get create metadata issue types for a project",
+					"protocolProfileBehavior": {
+						"disableBodyPruning": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{basePath}}rest/api/3/issue/createmeta/{{projectKey}}/issuetypes",
+							"host": [
+								"{{basePath}}rest"
+							],
+							"path": [
+								"api",
+								"3",
+								"issue",
+								"createmeta",
+								"{{projectKey}}",
+								"issuetypes"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Issues comments",
+			"item": [
+				{
+					"name": "Create Issue Comment",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Comment Created (201)\", function () {\r",
+									"    pm.response.to.have.status(201);\r",
+									"});\r",
+									"\r",
+									"const jsonData = pm.response.json();\r",
+									"pm.environment.set(\"commentId\", jsonData.id);\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n  \"body\": {\r\n    \"type\": \"doc\",\r\n    \"version\": 1,\r\n    \"content\": [\r\n      {\r\n        \"type\": \"paragraph\",\r\n        \"content\": [\r\n          {\r\n            \"type\": \"text\",\r\n            \"text\": \"Comentário automático criado nos testes\"\r\n          }\r\n        ]\r\n      }\r\n    ]\r\n  }\r\n}\r\n",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{basePath}}rest/api/3/issue/{{issueKey}}/comment",
+							"host": [
+								"{{basePath}}rest"
+							],
+							"path": [
+								"api",
+								"3",
+								"issue",
+								"{{issueKey}}",
+								"comment"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "List Issue Comments",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status 200 OK\", function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"});\r",
+									"\r",
+									"const jsonData = pm.response.json();\r",
+									"pm.test(\"Has comments\", function () {\r",
+									"    pm.expect(jsonData.comments).to.be.an(\"array\");\r",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{basePath}}rest/api/3/issue/{{issueKey}}/comment",
+							"host": [
+								"{{basePath}}rest"
+							],
+							"path": [
+								"api",
+								"3",
+								"issue",
+								"{{issueKey}}",
+								"comment"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Issue Comment",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status 200 OK\", function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Comment has expected fields\", function () {\r",
+									"    const jsonData = pm.response.json();\r",
+									"    pm.expect(jsonData).to.have.property(\"id\");\r",
+									"    pm.expect(jsonData).to.have.property(\"body\");\r",
+									"});\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{basePath}}rest/api/3/issue/{{issueKey}}/comment/{{commentId}}",
+							"host": [
+								"{{basePath}}rest"
+							],
+							"path": [
+								"api",
+								"3",
+								"issue",
+								"{{issueKey}}",
+								"comment",
+								"{{commentId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Update Issue Comment",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Comment updated (200)\", function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "PUT",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n  \"body\": {\r\n    \"type\": \"doc\",\r\n    \"version\": 1,\r\n    \"content\": [\r\n      {\r\n        \"type\": \"paragraph\",\r\n        \"content\": [\r\n          {\r\n            \"type\": \"text\",\r\n            \"text\": \"Comentário atualizado via testes.\"\r\n          }\r\n        ]\r\n      }\r\n    ]\r\n  }\r\n}\r\n",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{basePath}}rest/api/3/issue/{{issueKey}}/comment/{{commentId}}",
+							"host": [
+								"{{basePath}}rest"
+							],
+							"path": [
+								"api",
+								"3",
+								"issue",
+								"{{issueKey}}",
+								"comment",
+								"{{commentId}}"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Users",
+			"item": [
+				{
+					"name": "Get All Users",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Response is an array\", function () {\r",
+									"    const jsonData = pm.response.json();\r",
+									"    pm.expect(jsonData).to.be.an('array');\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Each user has accountId, displayName, and active status\", function () {\r",
+									"    const jsonData = pm.response.json();\r",
+									"    jsonData.forEach(user => {\r",
+									"        pm.expect(user).to.have.property('accountId');\r",
+									"        pm.expect(user).to.have.property('displayName');\r",
+									"        pm.expect(user).to.have.property('active');\r",
+									"    });\r",
+									"});\r",
+									"\r",
+									"pm.test(\"At least one user is active\", function () {\r",
+									"    const jsonData = pm.response.json();\r",
+									"    const activeUsers = jsonData.filter(u => u.active === true);\r",
+									"    pm.expect(activeUsers.length).to.be.above(0);\r",
+									"});\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{basePath}}rest/api/3/users/search",
+							"host": [
+								"{{basePath}}rest"
+							],
+							"path": [
+								"api",
+								"3",
+								"users",
+								"search"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get User",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"pm.sendRequest({\r",
+									"    url: pm.environment.get(\"basePath\") + \"rest/api/3/users/search\",\r",
+									"    method: 'GET',\r",
+									"    header: {\r",
+									"        'Authorization': 'Basic ' + btoa(pm.environment.get(\"jira_email\") + ':' + pm.environment.get(\"jira_api_token\")),\r",
+									"        'Accept': 'application/json'\r",
+									"    }\r",
+									"}, function (err, res) {\r",
+									"    if (!err && res.code === 200) {\r",
+									"        let users = res.json();\r",
+									"        if (users.length > 0) {\r",
+									"            let accountId = users[0].accountId;\r",
+									"            pm.environment.set(\"accountId\", accountId);\r",
+									"            console.log(\"accountId setado com sucesso:\", accountId);\r",
+									"        } else {\r",
+									"            console.warn(\"Nenhum usuário encontrado.\");\r",
+									"        }\r",
+									"    } else {\r",
+									"        console.error(\"Erro ao buscar usuários:\", err || res.code);\r",
+									"    }\r",
+									"});\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"const jsonData = pm.response.json();\r",
+									"\r",
+									"// Testa se o status é 200\r",
+									"pm.test(\"Status code é 200\", function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"});\r",
+									"\r",
+									"// Verifica se a resposta é um objeto e contém accountId\r",
+									"pm.test(\"A resposta contém o campo 'accountId'\", function () {\r",
+									"    pm.expect(jsonData).to.have.property(\"accountId\");\r",
+									"});\r",
+									"\r",
+									"// Verifica se o displayName está presente\r",
+									"pm.test(\"A resposta contém o campo 'displayName'\", function () {\r",
+									"    pm.expect(jsonData).to.have.property(\"displayName\");\r",
+									"});\r",
+									"\r",
+									"// Verifica se o usuário está ativo\r",
+									"pm.test(\"O usuário está ativo\", function () {\r",
+									"    pm.expect(jsonData.active).to.eql(true);\r",
+									"});\r",
+									"\r",
+									"// Armazena o accountId no ambiente\r",
+									"pm.environment.set(\"accountId\", jsonData.accountId);\r",
+									"console.log(\"accountId armazenado com sucesso:\", jsonData.accountId);\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{basePath}}rest/api/3/user?accountId={{accountId}}",
+							"host": [
+								"{{basePath}}rest"
+							],
+							"path": [
+								"api",
+								"3",
+								"user"
+							],
+							"query": [
+								{
+									"key": "accountId",
+									"value": "{{accountId}}"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get User Groups",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"pm.sendRequest({\r",
+									"    url: pm.environment.get(\"basePath\") + \"rest/api/3/users/search\",\r",
+									"    method: 'GET',\r",
+									"    header: {\r",
+									"        'Authorization': 'Basic ' + btoa(pm.environment.get(\"jira_email\") + ':' + pm.environment.get(\"jira_api_token\")),\r",
+									"        'Accept': 'application/json'\r",
+									"    }\r",
+									"}, function (err, res) {\r",
+									"    if (!err && res.code === 200) {\r",
+									"        let users = res.json();\r",
+									"        if (users.length > 0) {\r",
+									"            let accountId = users[0].accountId;\r",
+									"            pm.environment.set(\"accountId\", accountId);\r",
+									"            console.log(\"accountId setado com sucesso:\", accountId);\r",
+									"        } else {\r",
+									"            console.warn(\"Nenhum usuário encontrado.\");\r",
+									"        }\r",
+									"    } else {\r",
+									"        console.error(\"Erro ao buscar usuários:\", err || res.code);\r",
+									"    }\r",
+									"});\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Response is an array\", function () {\r",
+									"    const jsonData = pm.response.json();\r",
+									"    pm.expect(jsonData).to.be.an('array');\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Each group has name, groupId and self URL\", function () {\r",
+									"    const jsonData = pm.response.json();\r",
+									"    jsonData.forEach(group => {\r",
+									"        pm.expect(group).to.have.property('name');\r",
+									"        pm.expect(group).to.have.property('groupId');\r",
+									"        pm.expect(group).to.have.property('self');\r",
+									"    });\r",
+									"});\r",
+									"\r",
+									"pm.test(\"At least one group returned\", function () {\r",
+									"    const jsonData = pm.response.json();\r",
+									"    pm.expect(jsonData.length).to.be.above(0);\r",
+									"});\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{basePath}}rest/api/3/user/groups?accountId={{accountId}}",
+							"host": [
+								"{{basePath}}rest"
+							],
+							"path": [
+								"api",
+								"3",
+								"user",
+								"groups"
+							],
+							"query": [
+								{
+									"key": "accountId",
+									"value": "{{accountId}}"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get All Users Default",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Response is an array\", function () {\r",
+									"    const jsonData = pm.response.json();\r",
+									"    pm.expect(jsonData).to.be.an('array');\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Each user has accountId and displayName\", function () {\r",
+									"    const jsonData = pm.response.json();\r",
+									"    jsonData.forEach(user => {\r",
+									"        pm.expect(user).to.have.property('accountId');\r",
+									"        pm.expect(user).to.have.property('displayName');\r",
+									"    });\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Contains at least one user\", function () {\r",
+									"    const jsonData = pm.response.json();\r",
+									"    pm.expect(jsonData.length).to.be.above(0);\r",
+									"});\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{basePath}}rest/api/3/users",
+							"host": [
+								"{{basePath}}rest"
+							],
+							"path": [
+								"api",
+								"3",
+								"users"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Cleanup",
+			"item": [
+				{
+					"name": "Delete Issue Comment",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Comment deleted (204)\", function () {\r",
+									"    pm.response.to.have.status(204);\r",
+									"});\r",
+									"\r",
+									"pm.environment.unset(\"commentId\");\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{basePath}}rest/api/3/issue/{{issueKey}}/comment/{{commentId}}",
+							"host": [
+								"{{basePath}}rest"
+							],
+							"path": [
+								"api",
+								"3",
+								"issue",
+								"{{issueKey}}",
+								"comment",
+								"{{commentId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Issue",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status Code is 204\", function () {\r",
+									"    pm.response.to.have.status(204);\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Response body is empty\", function () {\r",
+									"    pm.expect(pm.response.text()).to.be.empty;\r",
+									"});\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						},
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									""
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{basePath}}rest/api/3/issue/{{issueKey}}",
+							"host": [
+								"{{basePath}}rest"
+							],
+							"path": [
+								"api",
+								"3",
+								"issue",
+								"{{issueKey}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Delete a fIlter by ID",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 204\", function () {",
+									"    pm.response.to.have.status(204);",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "password",
+									"value": "{{jira_api_token}}",
+									"type": "string"
+								},
+								{
+									"key": "username",
+									"value": "{{jira_email}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "DELETE",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{basePath}}rest/api/3/filter/{{filterId}}",
+							"host": [
+								"{{basePath}}rest"
+							],
+							"path": [
+								"api",
+								"3",
+								"filter",
+								"{{filterId}}"
+							]
+						},
+						"description": "Delete a filter.\n\n**[Permissions](#permissions) required:** Permission to access Jira, however filters can only be deleted by the creator of the filter or a user with *Administer Jira* [global permission](https://confluence.atlassian.com/x/x4dKLg)."
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Project Copy",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Project successfully deleted (Status 204)\", function () {\r",
+									"    pm.response.to.have.status(204);\r",
+									"});\r",
+									"\r",
+									"console.log(\"✅ Project successfully deleted.\");\r",
+									"\r",
+									"pm.environment.unset(\"updatedProjectId\");\r",
+									"pm.environment.unset(\"updatedProjectKey\");\r",
+									"pm.environment.unset(\"updatedProjectName\");\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{basePath}}rest/api/3/project/{{projectKey}}",
+							"host": [
+								"{{basePath}}rest"
+							],
+							"path": [
+								"api",
+								"3",
+								"project",
+								"{{projectKey}}"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		}
+	],
+	"auth": {
+		"type": "basic",
+		"basic": [
+			{
+				"key": "username",
+				"value": "{{jira_email}}",
+				"type": "string"
+			},
+			{
+				"key": "password",
+				"value": "{{jira_api_token}}",
+				"type": "string"
+			}
+		]
+	},
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"packages": {},
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"packages": {},
+				"exec": [
+					""
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "basePath",
+			"value": "https://bunitoseqs22.atlassian.net/",
+			"type": "string"
+		}
+	]
+}

@@ -1,0 +1,29 @@
+stages:
+  - lint
+  - test
+  - deploy
+
+image: node:18
+
+before_script:
+  - npm ci --unsafe-perm=true
+
+linter:
+  stage: lint
+  script:
+    - chmod +x ./node_modules/.bin/eslint
+    - ./node_modules/.bin/eslint .
+  allow_failure: false
+
+unit_test:
+  stage: test
+  script:
+    - npm run test:report
+  artifacts:
+    paths:
+      - reports/testReport.html
+      - core/logs/error.log
+      - core/logs/warning.log
+      - core/logs/combined.log
+    expire_in: 1 week
+  allow_failure: false
